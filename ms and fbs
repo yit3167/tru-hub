@@ -1,0 +1,89 @@
+                                                        
+-- TRU HUB
+-- LocalScript | StarterPlayerScripts
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local Stats = game:GetService("Stats")
+
+local player = Players.LocalPlayer
+local old = player.PlayerGui:FindFirstChild("TRU_HUB")
+if old then old:Destroy() end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "TRU_HUB"
+gui.ResetOnSpawn = false
+gui.Parent = player.PlayerGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(205, 55)
+frame.Position = UDim2.new(0.5, -102, 0, 30)
+frame.BackgroundColor3 = Color3.fromRGB(18,18,18)
+frame.BorderSizePixel = 0
+frame.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0,5)
+corner.Parent = frame
+
+local label = Instance.new("TextLabel")
+label.Size = UDim2.new(1,0,0,30)
+label.BackgroundTransparency = 1
+label.TextColor3 = Color3.fromRGB(240,240,240)
+label.Font = Enum.Font.GothamMedium
+label.TextSize = 13
+label.Text = "FPS: -- | PING: -- ms"
+label.Parent = frame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,20)
+title.Position = UDim2.new(0,0,0,30)
+title.BackgroundTransparency = 1
+title.Text = "TRU HUB"
+title.TextColor3 = Color3.fromRGB(140,140,140)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 11
+title.Parent = frame
+
+local frames = 0
+local elapsed = 0
+local shown = true
+local pingStat
+
+pcall(function()
+    pingStat = Stats.Network.ServerStatsItem["Data Ping"]
+end)
+
+local connection
+connection = RunService.Heartbeat:Connect(function(dt)
+    frames += 1
+    elapsed += dt
+
+    if elapsed < 1 then return end
+
+    local fps = math.floor(frames / elapsed + 0.5)
+    frames = 0
+    elapsed = 0
+
+    local ping = "--"
+    if pingStat then
+        local ok, value = pcall(function()
+            return pingStat:GetValue()
+        end)
+        if ok then
+            ping = tostring(math.floor(value + 0.5))
+        end
+    end
+
+    label.Text = "FPS: " .. fps .. " | PING: " .. ping .. " ms"
+end)
+
+UIS.InputBegan:Connect(function(input, processed)
+    if processed then return end
+    if input.KeyCode == Enum.KeyCode.LeftAlt
+    or input.KeyCode == Enum.KeyCode.RightAlt then
+        shown = not shown
+        frame.Visible = shown
+    end
+end)
